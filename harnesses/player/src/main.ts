@@ -130,7 +130,8 @@ async function choose(r: Route): Promise<void> {
   $<HTMLSelectElement>('program').value = keyOf(r);
   const def = router.voice(r.voices[0]).instrument;
   $('about').textContent = def.blurb;
-  base = r.strokes ? 60 : Math.floor((Math.min(def.hi - 24, Math.max(def.lo, def.centre - 12)) + 6) / 12) * 12;
+  // (two octaves are drawn: a compass narrower than that stands in the middle of them)
+  base = r.strokes ? 60 : def.hi - def.lo < 24 ? Math.round((def.lo + def.hi) / 24 - 1) * 12 : Math.floor((Math.min(def.hi - 24, Math.max(def.lo, def.centre - 12)) + 6) / 12) * 12;
   drawKeys();
   $('model-box').hidden = (def.models?.length ?? 0) < 2;
   $('model').replaceChildren(...(def.models ?? []).map((m) => new Option(m.label, m.id)));

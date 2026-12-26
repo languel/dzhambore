@@ -11,6 +11,7 @@ the ones here are physical models, with no samples, and a sampler or a neural vo
 | [`symphonic`](instruments/symphonic) | piano, violin, viola, cello, double bass, harp, flute, oboe, clarinet, bassoon, horn, trumpet, trombone, tuba, timpani, glockenspiel |
 | [`balkan`](instruments/balkan) | kaval, gaida and its drone, zurna, gadulka, tambura, accordion, tapan, tarabuka, daire, Cretan lyra, kemenche, gusle, nyckelharpa, hurdy-gurdy |
 | [`voice`](instruments/voice) | choir, chant |
+| [`throat`](instruments/throat) | a low and a high voice, an overtone singer, a rusalka, a kikimora and a leshy, on simulated throats whose anatomy can be changed |
 
 ## Layout
 

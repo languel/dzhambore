@@ -3,13 +3,14 @@
 import { balkan } from '@dzhambore/balkan';
 import { createSynth as create, type Synth, type SynthOptions } from '@dzhambore/midi';
 import { symphonic } from '@dzhambore/symphonic';
+import { throat } from '@dzhambore/throat';
 import { voice } from '@dzhambore/voice';
 
 export * from '@dzhambore/engine';
 export * from '@dzhambore/midi';
-export { balkan, symphonic, voice };
+export { balkan, symphonic, throat, voice };
 
-export const SETS = [symphonic, balkan, voice] as const;
+export const SETS = [symphonic, balkan, voice, throat] as const;
 
 /** the MIDI synth with every category, unless `sets` says otherwise */
 export const createSynth = (ctx: BaseAudioContext, opts: Omit<SynthOptions, 'sets'> & Partial<Pick<SynthOptions, 'sets'>>): Promise<Synth> => create(ctx, { sets: SETS, ...opts });

@@ -64,7 +64,7 @@ export const test: InstrumentSet = {
 ```
 
 `banks` says how MIDI reaches it: by bank and program, by `id` (`lockProgram(0, 'sine')`) or by the name of a line of
-music (`names`). Banks taken: 0 is General MIDI, 8 the Balkan bank.
+music (`names`). Banks taken: 0 is General MIDI, 8 the Balkan bank, 9 the throats.
 
 ## 3. Put it in the build
 

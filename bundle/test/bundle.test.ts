@@ -49,7 +49,7 @@ describe('the layers', () => {
     for (const p of ['studio', 'midi']) expect(imports(`packages/${p}/src`).filter((i) => !/: (\.\.?\/|@dzhambore\/(engine|studio)(\/|$))/.test(i))).toEqual([]);
   });
   it('a category knows the engine, and at most another category whose models it varies', () => {
-    for (const c of readdirSync(join(ROOT, 'instruments'))) expect(imports(`instruments/${c}/src`).filter((i) => !/: (\.\.?\/|@dzhambore\/(engine|symphonic)(\/|$))/.test(i))).toEqual([]);
+    for (const c of readdirSync(join(ROOT, 'instruments'))) expect(imports(`instruments/${c}/src`).filter((i) => !/: (\.\.?\/|@dzhambore\/(engine|symphonic|voice)(\/|$))/.test(i))).toEqual([]);
   });
   it('a module knows no engine: only the words the voices sing', () => {
     for (const m of readdirSync(join(ROOT, 'modules'))) expect(imports(`modules/${m}/src`).filter((i) => !/: (\.\.?\/|abcjs$|@dzhambore\/voice\/cores\/phones$)/.test(i))).toEqual([]);

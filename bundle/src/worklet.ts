@@ -3,8 +3,9 @@
 import { registerCores } from '@dzhambore/engine';
 import { balkanCores } from '@dzhambore/balkan/cores';
 import { symphonicCores } from '@dzhambore/symphonic/cores';
+import { throatCores } from '@dzhambore/throat/cores';
 import { voiceCores } from '@dzhambore/voice/cores';
 import '@dzhambore/engine/worklet';
 import '@dzhambore/studio/worklet';
 
-registerCores([...symphonicCores, ...balkanCores, ...voiceCores]);
+registerCores([...symphonicCores, ...balkanCores, ...voiceCores, ...throatCores]);

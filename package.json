@@ -25,6 +25,7 @@
     "@dzhambore/midi": "workspace:*",
     "@dzhambore/studio": "workspace:*",
     "@dzhambore/symphonic": "workspace:*",
+    "@dzhambore/throat": "workspace:*",
     "@dzhambore/voice": "workspace:*",
     "@playwright/test": "1.65.0",
     "@types/node": "^24.0.0",
