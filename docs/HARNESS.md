@@ -43,6 +43,7 @@ Every model names its controls, with units, ranges and a sentence on each (`synt
 * In units: `synth.set(channel, 'bowPressure', 0.6)`. Along its curve, 0 to 1: `synth.setNormalized(…)`.
 * By MIDI CC: one CC per role on every instrument (71 force, 74 brightness, 79 place, 1 vibrato, and so on:
   `ROLE_CC` in `packages/midi/src/map.ts`). Change it with `controlMap`, `synth.setControlMap` or `synth.learn`.
+  A map made and saved on the player page has a `controlMap` that `createSynth` takes as it is.
 * By anything that moves: `synth.modulate(channel, control, (time) => value)`, or an expression through
   `modules/mapping`:
 

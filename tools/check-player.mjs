@@ -41,6 +41,15 @@ await page.waitForFunction(() => window.synth?.playing, null, { timeout: 60000 }
 heard('the tune', await peak(4000));
 if (shot) await page.screenshot({ path: shot });
 if (!(await page.locator('#score .lit').count())) errors.push('no note is lit in the score');
+// the piano roll in the score's place, and back, while the tune goes on
+const place = () => page.evaluate(() => (window.synth.playing ? window.synth.position : -1));
+const before = await place();
+await page.click('#view-roll');
+if (!(await page.locator('#roll canvas').isVisible()) || (await page.locator('#score').isVisible())) errors.push('the piano roll does not take the score’s place');
+const after = await place();
+if (!(before >= 0 && after >= before && after < before + 2)) errors.push(`the place is lost in the change to the piano roll: ${before}, ${after}`);
+await page.click('#view-score');
+if (!(await page.locator('#score .lit').count())) errors.push('no note is lit after the change back to the score');
 await page.click('#stop');
 
 /** the first note of the keys, heard */
