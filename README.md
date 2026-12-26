@@ -22,9 +22,11 @@ the ones here are physical models, with no samples, and a sampler or a neural vo
 | `packages/midi` | A sixteen-channel synth over any categories: banks, programs, drum kits, controller maps, MIDI files | the engine, the desk |
 | `instruments/*` | The categories: descriptions for the page, models for the audio thread | the engine (and a category it varies) |
 | `modules/abc` | ABC notation to a performed MIDI file, and to a score that follows the clock | no engine |
+| `modules/roll` | A piano roll of any MIDI file that follows the clock | no engine, only how a MIDI file is read |
 | `modules/mapping` | Expressions and MIDI keyboards that move an instrument's controls | no engine |
 | `bundle` | The one place that lists every category | everything above |
 | `harnesses/player` | The demo page | everything above |
+| `starters` | Small examples to copy: a first note, a score, a game, threeditor, artistmodelstudio | the built files |
 
 A test holds these borders (`bundle/test/bundle.test.ts`).
 
@@ -45,7 +47,10 @@ synth.send([0x80, 74, 0], ctx.currentTime + 1);                    // or at a ti
 synth.set(0, 'vibrato', 0.1);                                      // a model's control, in its own units
 ```
 
-[docs/HARNESS.md](docs/HARNESS.md) has the rest: files, controls, mappings, models, one instrument without the synth.
+* [starters](starters): small examples to copy, with a [score that plays](https://languel.github.io/dzhambore/starters/score/)
+* [docs/INTEGRATING.md](docs/INTEGRATING.md): web pages, games, threeditor, artistmodelstudio, step by step
+* [docs/SCORE.md](docs/SCORE.md): how the score, the piano roll and the playback work
+* [docs/HARNESS.md](docs/HARNESS.md): the reference: files, controls, mappings, one instrument without the synth
 
 ## Extend it
 

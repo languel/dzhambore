@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" href="data:," />
+    <title>Score · Dzhambore starter</title>
+    <style>
+      :root { color-scheme: light dark; --lit: light-dark(#b0480a, #ffa04d); }
+      body { max-width: 60rem; margin: 2rem auto; padding: 0 1rem; font: 16px/1.5 system-ui, sans-serif; }
+      button, select { min-height: 44px; padding: 0 1rem; font: inherit; }
+      .row { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: center; margin: 1rem 0; }
+      .row input[type='range'] { flex: 1 1 10rem; }
+      textarea { box-sizing: border-box; width: 100%; height: 14rem; font: 14px/1.4 ui-monospace, monospace; }
+      /* the score's own marks: createScore puts "lit" on the notes that sound, and draws the cursor */
+      #score { color: CanvasText; }
+      #score .lit { fill: var(--lit); }
+      #score .abc-cursor { stroke: var(--lit); stroke-width: 1.5; }
+      #score .abcjs-note { cursor: pointer; }
+    </style>
+  </head>
+  <body>
+    <h1>Score</h1>
+    <div class="row">
+      <button id="play">Play</button>
+      <button id="stop">Stop</button>
+      <input id="seek" type="range" min="0" max="1" step="0.001" value="0" aria-label="Position" />
+      <span id="time">0:00</span>
+      <label>Show <select id="view"><option value="score">Score</option><option value="roll">Piano roll</option></select></label>
+    </div>
+    <div class="row" id="lines"></div>
+    <p id="status" role="status"></p>
+    <div id="score"></div>
+    <p>Click a note to play from it. Drag the piano roll to look ahead. Edit the tune below and it is drawn again.</p>
+    <textarea id="abc" spellcheck="false" aria-label="The tune in ABC notation">
+X:1
+T:Two lines
+C:written for this starter (CC0)
+M:7/8
+L:1/8
+Q:1/8=300
+K:Ddor
+V:1 name="Kaval"
+V:2 name="Tambura" clef=bass
+[V:1] !mf!a2 g2 f3 | e2 f2 d3 | f2 g2 a3 | g2 e2 d3 |
+[V:2] D,2 A,2 D3 | A,2 E2 D3 | F,2 C2 F3 | C2 A,2 D,3 |
+[V:1] a2 c'2 b3 | a2 g2 a3 | f2 e2 g3 | e2 c2 d3 |]
+[V:2] F,2 C2 F3 | C2 E2 F3 | D,2 A,2 C3 | A,2 C2 D,3 |]
+</textarea>
+
+    <script type="module">
+      import { createScorePlayer } from './score-player.js';
+
+      // Where the engine's built files are. For a copy of this folder elsewhere: your own copy of the engine, or
+      // 'https://languel.github.io/dzhambore/engine/'.
+      const ENGINE = new URL('../../engine/', location.href).href;
+
+      const $ = (id) => document.getElementById(id);
+      const say = (text) => ($('status').textContent = text);
+      const player = await createScorePlayer($('score'), { engine: ENGINE, onError: (e) => say(e.message) });
+
+      // A few instruments for each line. synth.programs has them all, once something has played.
+      const CHOICES = [['As written', ''], ['Kaval', 'kaval'], ['Gadulka', 'gadulka'], ['Tambura', 'tambura'], ['Accordion', 'accordion'], ['Violin', '40'], ['Cello', '42'], ['Clarinet', '71'], ['Piano', '0']];
+
+      function open(abc) {
+        try {
+          const lines = player.open(abc);
+          say(player.tune.warnings.join(' '));
+          $('lines').replaceChildren(...lines.map((line) => {
+            const label = document.createElement('label'), select = document.createElement('select');
+            for (const [text, value] of CHOICES) select.append(new Option(text, value));
+            select.onchange = () => player.setProgram(line.channel, select.value === '' ? null : /^\d+$/.test(select.value) ? +select.value : select.value);
+            label.append(`${line.name} `, select);
+            return label;
+          }));
+        } catch (e) {
+          say(e.message);
+        }
+      }
+      open($('abc').value);
+      $('view').onchange = () => player.show($('view').value);
+      let typing;
+      $('abc').oninput = () => {
+        clearTimeout(typing);
+        typing = setTimeout(() => open($('abc').value), 400);
+      };
+
+      const busy = () => player.state === 'playing' || player.state === 'loading';
+      $('play').onclick = () => (busy() ? player.pause() : player.play());
+      $('stop').onclick = () => player.stop();
+      $('seek').onchange = () => player.play(+$('seek').value * player.duration);
+
+      (function draw() {
+        const { state, position, duration } = player;
+        $('play').textContent = { playing: 'Pause', loading: 'Loading…' }[state] ?? 'Play';
+        $('seek').disabled = !duration;
+        if (!$('seek').matches(':active')) $('seek').value = duration ? position / duration : 0;
+        $('time').textContent = `${Math.floor(position / 60)}:${String(Math.floor(position % 60)).padStart(2, '0')}`;
+        requestAnimationFrame(draw);
+      })();
+    </script>
+  </body>
+</html>

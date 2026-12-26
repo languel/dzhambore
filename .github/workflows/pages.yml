@@ -41,6 +41,9 @@ jobs:
           trap 'kill $!' EXIT
           sleep 1
           node tools/check-player.mjs "http://127.0.0.1:5310/$SITE_NAME/"
+          node tools/check-starters.mjs "http://127.0.0.1:5310/$SITE_NAME/"
+      - name: Say which commit the page is made from
+        run: echo "$GITHUB_SHA" > harnesses/player/dist/version.txt
       - uses: actions/upload-pages-artifact@v5
         if: github.ref == 'refs/heads/main'
         with:
@@ -73,9 +76,38 @@ jobs:
     permissions:
       pages: write
       id-token: write
+    outputs:
+      page_url: ${{ steps.deployment.outputs.page_url }}
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/deploy-pages@v5
         id: deployment
+
+  live:
+    # the published page itself, once it is this commit's
+    needs: deploy
+    runs-on: ubuntu-latest
+    env:
+      PAGE: ${{ needs.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps chromium
+      - name: Wait for this commit's page
+        run: |
+          for i in $(seq 40); do
+            [ "$(curl -fsS "${PAGE}version.txt?$i" || true)" = "$GITHUB_SHA" ] && exit 0
+            sleep 15
+          done
+          echo "the page is still another commit's" && exit 1
+      - run: node tools/check-player.mjs "$PAGE"
+      - run: node tools/check-starters.mjs "$PAGE"

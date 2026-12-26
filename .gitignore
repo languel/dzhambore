@@ -5,3 +5,4 @@ test-results/
 *.log
 .DS_Store
 harnesses/player/public/engine/
+harnesses/player/public/starters/

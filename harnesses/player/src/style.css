@@ -86,3 +86,10 @@ textarea { width: 100%; min-height: 14rem; font: 13px/1.45 ui-monospace, monospa
 #warnings:empty { display: none; }
 footer { max-width: 84rem; margin: auto; padding: 0 1.2rem 1.5rem; color: var(--soft); font-size: .85rem; }
 a { color: var(--accent); }
+.views { display: flex; margin: .8rem 0 .5rem; }
+.views button { border-radius: 0; }
+.views button:first-child { border-radius: 6px 0 0 6px; }
+.views button:last-child { border-radius: 0 6px 6px 0; margin-left: -1px; }
+.views [aria-pressed='true'] { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.views :disabled { opacity: .5; cursor: default; }
+.roll { --roll-height: 22rem; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }

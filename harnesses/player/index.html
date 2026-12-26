@@ -58,7 +58,12 @@
           <button id="save-midi">Save .mid</button>
         </div>
         <p id="credit" class="about"></p>
-        <div class="score"><div id="score"></div></div>
+        <div class="views" role="group" aria-label="Show the tune as">
+          <button id="view-score">Score</button>
+          <button id="view-roll">Piano roll</button>
+        </div>
+        <div class="score" id="score-box"><div id="score"></div></div>
+        <div class="roll" id="roll" hidden></div>
         <details>
           <summary>ABC text</summary>
           <textarea id="abc" spellcheck="false" aria-label="ABC text"></textarea>
@@ -67,7 +72,7 @@
       </section>
     </main>
     <footer>
-      Built on <a href="https://github.com/wustep/instruments">instruments</a> by Stephen Wu (MIT). <a href="https://github.com/languel/dzhambore">Source</a>
+      Built on <a href="https://github.com/wustep/instruments">instruments</a> by Stephen Wu (MIT). <a href="https://github.com/languel/dzhambore">Source</a> · <a href="https://github.com/languel/dzhambore/tree/main/starters">Use it in your project</a>
     </footer>
     <script type="module" src="/src/main.ts"></script>
   </body>

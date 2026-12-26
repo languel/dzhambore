@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" href="data:," />
+    <title>Game · Dzhambore starter</title>
+    <style>
+      html, body { height: 100%; margin: 0; overflow: hidden; background: #14211c; color: #f4eedc; font: 16px/1.4 system-ui, sans-serif; }
+      canvas { display: block; width: 100%; height: 100%; touch-action: none; }
+      #start { position: fixed; inset: 0; margin: auto; width: 12rem; height: 3.5rem; font: inherit; }
+      p { position: fixed; left: 1rem; bottom: 0.5rem; margin: 0; pointer-events: none; }
+    </style>
+  </head>
+  <body>
+    <canvas></canvas>
+    <button id="start">Walk in</button>
+    <p id="status">Arrow keys, or hold the pointer where you want to go. Running makes the band play harder.</p>
+    <script type="module" src="./game.js"></script>
+  </body>
+</html>
