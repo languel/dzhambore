@@ -25,18 +25,28 @@
         <h3>Recorded from these voices</h3>
         <div id="heard" class="heard"></div>
       </section>
+      <section class="who" aria-labelledby="who-h">
+        <h2 id="who-h">Who plays</h2>
+        <div id="channels" class="parts" role="group" aria-label="Whose instrument to choose"></div>
+        <input id="find" type="search" placeholder="Search instruments" aria-label="Search instruments" autocomplete="off" spellcheck="false" />
+        <div id="sets" class="chips" role="group" aria-label="Category"></div>
+        <div class="row narrow">
+          <label>Family <select id="family"></select></label>
+          <label class="check"><input id="all" type="checkbox" /> General MIDI stand-ins too</label>
+        </div>
+        <p id="found" class="hint" role="status"></p>
+        <div id="index" class="index"></div>
+      </section>
       <section class="play" aria-labelledby="play-h">
-        <h2 id="play-h">Instrument</h2>
-        <div class="row">
-          <label>Category <select id="set"></select></label>
-          <label>Program <select id="program"></select></label>
+        <div class="head">
+          <h2 id="play-h">Instrument</h2>
           <label id="model-box" hidden>Model <select id="model"></select></label>
           <button id="midi">Connect MIDI keyboard</button>
         </div>
         <p id="about" class="about"></p>
         <div id="keys" class="keys" aria-label="Keyboard"></div>
         <p class="hint">Click the keys, or use the letters A to K on your keyboard, Z and X for the octave.</p>
-        <div id="controls" class="controls"></div>
+        <div id="map"></div>
       </section>
       <section class="tune" aria-labelledby="tune-h">
         <h2 id="tune-h">Tune</h2>
@@ -52,8 +62,6 @@
           <textarea id="abc" spellcheck="false" aria-label="ABC text"></textarea>
         </details>
         <ul id="warnings"></ul>
-        <h3>Who plays</h3>
-        <div id="channels"></div>
       </section>
     </main>
     <footer>
