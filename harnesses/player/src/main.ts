@@ -3,17 +3,23 @@
 import { createScore, splitTunes, tuneFromAbc, tuneFromMidi, type Tune } from '@dzhambore/abc';
 import { createRoll } from '@dzhambore/roll';
 import { EXAMPLES, GROUPS } from '@dzhambore/abc/examples';
-import { Catalog, createSynth, fromNormal, Router, SETS, toNormal, type Route, type Synth } from '@dzhambore/bundle';
+import { Catalog, type ControlSpec, createSynth, type InstrumentDef, parseSmf, RESERVED_CC, Router, SETS, toNormal, type Route, type Synth } from '@dzhambore/bundle';
 import { connectMidi, Mappings } from '@dzhambore/mapping';
+import { entriesOf, keyOf } from './find.ts';
+import { createIndexPanel } from './index-panel.ts';
+import { createMapPanel } from './map-panel.ts';
+import { InstrumentMaps } from './maps.ts';
 import './style.css';
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 /** the channel played by hand: not one a tune's first voices take */
 const HAND = 15;
+/** General MIDI's drums */
+const DRUMS = 9;
 const catalog = new Catalog(SETS);
 const router = new Router(catalog);
 const routes = router.list().filter((r) => r.kind !== 'none');
-const keyOf = (r: Route) => `${r.bank}:${r.program}`;
+const defOf = (r: Route) => router.voice(r.voices[0]).instrument;
 const lockOf = (r: Route) => r.id ?? r.program;
 const setOf = (r: Route) => (r.voices[0] && catalog.setOf(router.voice(r.voices[0]).instrument.id)) || SETS[0];
 
@@ -21,9 +27,24 @@ let synth: Synth | null = null;
 let starting: Promise<Synth> | null = null;
 let tune: Tune | null = null;
 let loaded: Tune | null = null;
-let chosen: Route = routes.find((r) => r.id === 'kaval') ?? routes[0];
+/** what the hands play when no part of the tune is being cast */
+let hands: Route = routes.find((r) => r.id === 'kaval') ?? routes[0];
+/** what is on the page: the keys play it and the map is its own */
+let chosen: Route = hands;
+/** whose instrument the index chooses: the hands', or a voice of the tune by its channel */
+let part = HAND;
 const locks = new Map<number, Route>();
 const maps = new Mappings();
+/** each instrument's map, kept on this device */
+const MAPS = 'dzhambore.maps';
+const own = new InstrumentMaps(catalog, stored());
+function stored(): unknown {
+  try {
+    return JSON.parse(localStorage.getItem(MAPS) ?? 'null');
+  } catch {
+    return null;
+  }
+}
 const say = (s: string) => ($('status').textContent = s);
 const failed = (e: unknown) => say(e instanceof Error ? e.message : String(e));
 
@@ -36,6 +57,7 @@ async function start(): Promise<Synth> {
     const s = await createSynth(ctx, {
       worklet: new URL(`${import.meta.env.BASE_URL}engine/worklet.js`, location.href),
       room: +$<HTMLInputElement>('room').value / 100,
+      controlMap: own.controlMap(),
       sections: !matchMedia('(pointer: coarse) and (max-width: 900px)').matches,
       onStep: (step, detail) => detail && console.debug(step, detail),
     });
@@ -43,8 +65,10 @@ async function start(): Promise<Synth> {
     await s.lockProgram(HAND, lockOf(chosen));
     maps.attach(s);
     s.onNote((n) => n.channel === HAND && key(n.note)?.classList.toggle('on', n.on));
+    s.onControl((e) => e.channel === shownOn() && e.instrument === defOf(chosen).id && panel.moved(e.control, e.normal, e.cc));
     synth = s;
-    drawControls();
+    sync();
+    settle();
     (window as unknown as { synth: Synth }).synth = s; // for a console, and for the browser check
     say('');
     return s;
@@ -120,62 +144,155 @@ addEventListener('keydown', (e) => {
 addEventListener('keyup', (e) => lift(e.key.toLowerCase()));
 addEventListener('blur', () => [...down.keys()].forEach(lift));
 
-const programOption = (r: Route) => new Option(r.kind === 'model' ? r.name : `${r.name} (${r.kind === 'near' ? 'close' : 'stand-in'})`, keyOf(r));
-function drawPrograms(): void {
-  const set = $<HTMLSelectElement>('set').value;
-  $('program').replaceChildren(...routes.filter((r) => setOf(r).id === set).map(programOption));
-}
+/** an instrument on the page: on the keys, in the index and with its map */
 async function choose(r: Route): Promise<void> {
   chosen = r;
   hush();
   for (const b of $('singers').children) b.setAttribute('aria-pressed', String((b as HTMLElement).dataset.id === r.id));
-  $<HTMLSelectElement>('set').value = setOf(r).id;
-  drawPrograms();
-  $<HTMLSelectElement>('program').value = keyOf(r);
-  const def = router.voice(r.voices[0]).instrument;
+  index.mark(keyOf(r));
+  drawChannels();
+  const def = defOf(r);
+  $('play-h').textContent = part === HAND ? r.name : `${r.name}, on the tune’s ${tune?.voices.find((v) => v.channel === part)?.name ?? 'part'} line`;
   $('about').textContent = def.blurb;
   // (two octaves are drawn: a compass narrower than that stands in the middle of them)
   base = r.strokes ? 60 : def.hi - def.lo < 24 ? Math.round((def.lo + def.hi) / 24 - 1) * 12 : Math.floor((Math.min(def.hi - 24, Math.max(def.lo, def.centre - 12)) + 6) / 12) * 12;
   drawKeys();
   $('model-box').hidden = (def.models?.length ?? 0) < 2;
   $('model').replaceChildren(...(def.models ?? []).map((m) => new Option(m.label, m.id)));
-  drawControls();
+  panel.show(def);
   if (synth) {
     await synth.lockProgram(HAND, lockOf(r));
-    maps.refresh();
-    drawControls();
+    sync();
+    settle();
   }
 }
-/** the sliders of what is chosen. They stand where the model has them, which it says once it is made */
-function drawControls(wait = true): void {
-  const def = router.voice(chosen.voices[0]).instrument;
-  const own = synth?.enginesOf(HAND).find((e) => e.engine.def === def)?.engine;
-  const now: Record<string, unknown> = { ...def.defaults?.(router.voice(chosen.voices[0]).preset), ...own?.params };
-  $('controls').replaceChildren(
-    ...def.controls.filter((c) => c.live).map((c) => {
-      const row = document.createElement('label'), slider = document.createElement('input'), out = document.createElement('output'), name = document.createElement('span');
-      row.className = 'control';
-      row.title = c.unit ? `${c.doc} (${c.unit})` : c.doc;
-      name.textContent = c.label;
-      slider.type = 'range';
-      slider.max = '1000';
-      const show = (v: number) => (out.textContent = Math.abs(v) >= 100 ? v.toFixed(0) : v.toFixed(2));
-      const param = now[c.param ?? c.id];
-      const at = synth?.get(HAND, c.id) ?? (typeof param === 'number' ? param : c.curve === 'bipolar' ? (c.center ?? 0) : c.kind === 'native' ? c.min : null);
-      slider.value = at === null ? '0' : String(toNormal(c, at) * 1000);
-      if (at === null) out.textContent = '–';
-      else show(at);
-      slider.addEventListener('input', () => {
-        show(fromNormal(c, +slider.value / 1000));
-        start().then((s) => s.setNormalized(HAND, c.id, +slider.value / 1000), failed);
-      });
-      row.append(name, slider, out);
-      return row;
-    }),
-  );
-  // (made a moment ago: its parameters may still be on their way)
-  if (wait && own) own.ready.then(() => drawControls(false), () => {});
+/** choose for the hands, whatever part was being cast */
+function toHands(r: Route): Promise<void> {
+  part = HAND;
+  hands = r;
+  return choose(r);
 }
+
+// ---------------------------------------------------------------- the maps: an instrument has one, wherever it plays
+/** where the sliders were left by hand, 0…1, by instrument and control */
+const dials = new Map<string, Map<string, number>>();
+/** the channels that play something now, with what leads each */
+function playing(): [channel: number, def: InstrumentDef][] {
+  const used = new Set([HAND, ...(loaded?.voices ?? []).map((v) => v.channel)]);
+  return (synth?.channels ?? []).flatMap((c, ch): [number, InstrumentDef][] => (ch !== DRUMS && used.has(ch) && c.voices.length ? [[ch, router.voice(c.voices[0]).instrument]] : []));
+}
+const channelsOf = (def: InstrumentDef) => playing().filter(([, d]) => d === def).map(([ch]) => ch);
+/** the channel the sliders show: the part being cast once it plays, else the hands' */
+const shownOn = () => (channelsOf(defOf(chosen)).includes(part) ? part : HAND);
+
+let wired = '';
+let had = new Set<string>();
+/** the sliders and the expressions of each instrument onto the channels that play it, when either has changed */
+function sync(changed = false): void {
+  if (!synth) return;
+  const now = playing(), keys = now.map(([ch, d]) => `${ch}:${d.id}`), key = keys.join();
+  const moved = key !== wired;
+  if (!moved && !changed) return;
+  wired = key;
+  now.forEach(([ch, d], i) => {
+    if (!had.has(keys[i])) dials.get(d.id)?.forEach((x, control) => synth!.setNormalized(ch, control, x));
+  });
+  had = new Set(keys);
+  const want = new Map<string, Parameters<Mappings['map']>[0]>(now.flatMap(([ch, d]) => Object.entries(own.following(d.id)).map(([control, f]) => [`${ch}:${d.id}:${control}`, { channel: ch, control, ...f }] as const)));
+  const there = new Map(maps.list().map((m) => [m.id, m]));
+  for (const id of there.keys()) if (!want.has(id)) maps.unmap(id);
+  for (const [id, m] of want) {
+    const t = there.get(id);
+    if (!t || t.expr !== m.expr || t.smooth !== m.smooth || String(t.range) !== String(m.range)) maps.map({ id, ...m });
+  }
+  if (moved) maps.refresh();
+}
+own.onChange(() => {
+  try {
+    localStorage.setItem(MAPS, JSON.stringify(own.saved()));
+  } catch {
+    // (no room, or none allowed: the page keeps it while it is open)
+  }
+  synth?.setControlMap(own.controlMap(), { replace: true });
+  sync(true);
+});
+
+/** where a control stands: where it was put, else where the model has it, which it says once it is made */
+function standing(def: InstrumentDef, c: ControlSpec): number | null {
+  const ch = channelsOf(def).includes(part) ? part : HAND;
+  const engine = synth?.enginesOf(ch).find((e) => e.engine.def === def)?.engine;
+  const put = channelsOf(def).includes(ch) ? synth!.get(ch, c.id) : null;
+  if (put !== null) return toNormal(c, put);
+  const dial = dials.get(def.id)?.get(c.id);
+  if (dial !== undefined) return dial;
+  const params: Record<string, unknown> = { ...def.defaults?.(router.voice(chosen.voices[0]).preset), ...engine?.params };
+  const v = params[c.param ?? c.id];
+  const at = typeof v === 'number' ? v : c.curve === 'bipolar' ? (c.center ?? 0) : c.kind === 'native' ? c.min : null;
+  return at === null ? null : toNormal(c, at);
+}
+/** the sliders to where the model has them, again when it has been made: its parameters may still be on their way */
+function settle(): void {
+  const def = defOf(chosen);
+  panel.settle();
+  synth?.enginesOf(shownOn()).find((e) => e.engine.def === def)?.engine.ready.then(() => defOf(chosen) === def && panel.settle(), () => {});
+}
+
+/** what the next controller that moves is for */
+let learner: ((cc: number) => boolean) | null = null;
+let midi: Promise<string[]> | null = null;
+/** the MIDI keyboards, asked for once: notes to the hands, knobs to every part the instrument on the page plays */
+function midiIn(): Promise<string[]> {
+  midi ??= (async () => {
+    const s = await start();
+    const { inputs } = await connectMidi(
+      (d) => {
+        const cc = (d[0] & 0xf0) === 0xb0 ? d[1] : null;
+        if (cc === null || RESERVED_CC.has(cc)) {
+          if (cc !== null && learner) say(`CC ${cc} keeps its MIDI meaning. Turn another knob.`);
+          return s.send(d);
+        }
+        if (learner?.(cc)) learner = null;
+        for (const ch of new Set([HAND, ...channelsOf(defOf(chosen))])) s.send([0xb0 | ch, cc, d[2]]);
+      },
+      { channel: HAND, mappings: maps },
+    );
+    $<HTMLButtonElement>('midi').disabled = true;
+    say(inputs.length ? `MIDI in: ${inputs.join(', ')}` : 'No MIDI keyboard found yet. Plug one in and it will be heard.');
+    return inputs;
+  })();
+  midi.catch(() => (midi = null));
+  return midi;
+}
+const panel = createMapPanel($('map'), {
+  maps: own,
+  standing,
+  say,
+  set(def, c, x) {
+    const of = dials.get(def.id) ?? new Map<string, number>();
+    dials.set(def.id, of.set(c.id, x));
+    start().then((s) => channelsOf(def).forEach((ch) => s.setNormalized(ch, c.id, x)), failed);
+  },
+  async learn(heard) {
+    await midiIn();
+    learner = heard;
+    return () => {
+      if (learner === heard) learner = null;
+    };
+  },
+});
+// (the pointer, for an expression to follow: y is 1 at the top)
+for (const t of ['pointermove', 'pointerdown', 'pointerup', 'pointercancel'] as const)
+  addEventListener(t, (e) => {
+    maps.input('pointer.x', e.clientX / innerWidth);
+    maps.input('pointer.y', 1 - e.clientY / innerHeight);
+    maps.input('pointer.down', e.buttons ? 1 : 0);
+  }, { passive: true });
+// (a tune may change a channel's instrument as it plays)
+setInterval(sync, 250);
+(function live(): void {
+  panel.frame();
+  requestAnimationFrame(live);
+})();
 
 // ---------------------------------------------------------------- the category at the top of the page
 const featured = SETS.find((s) => s.id === 'throat')!;
@@ -198,7 +315,7 @@ function hush(): void {
 }
 /** choose a voice and let it sing a short phrase, one note tied to the next */
 async function sing(r: Route): Promise<void> {
-  await choose(r);
+  await toHands(r);
   const s = await start();
   if (chosen !== r) return;
   hush();
@@ -252,23 +369,16 @@ $('heard').replaceChildren(
   }),
 );
 
-$('set').replaceChildren(...SETS.map((s) => new Option(s.label, s.id)));
-$('set').addEventListener('change', () => choose(routes.find((r) => setOf(r).id === $<HTMLSelectElement>('set').value)!).catch(failed));
-$('program').addEventListener('change', () => choose(routes.find((r) => keyOf(r) === $<HTMLSelectElement>('program').value)!).catch(failed));
+const index = createIndexPanel(entriesOf(catalog, router), ({ route }) => {
+  if (part === HAND) return void toHands(route).catch(failed);
+  locks.set(part, route);
+  choose(route).then(replay).catch(failed);
+});
 $('model').addEventListener('change', () => {
   const id = router.voice(chosen.voices[0]).instrument.id, model = $<HTMLSelectElement>('model').value;
   start().then((s) => s.setModel(id, model)).catch(failed);
 });
-$('midi').addEventListener('click', async () => {
-  try {
-    const s = await start();
-    const { inputs } = await connectMidi((d) => s.send(d), { channel: HAND, mappings: maps });
-    $<HTMLButtonElement>('midi').disabled = true;
-    say(inputs.length ? `MIDI in: ${inputs.join(', ')}` : 'No MIDI keyboard found yet. Plug one in and it will be heard.');
-  } catch (e) {
-    failed(e);
-  }
-});
+$('midi').addEventListener('click', () => midiIn().catch(failed));
 
 // ---------------------------------------------------------------- a tune
 const score = createScore($('score'), { onClickNote: ({ seconds }) => seconds !== null && seek(seconds).catch(failed) });
@@ -315,32 +425,52 @@ function setTune(t: Tune): void {
   show();
   $<HTMLTextAreaElement>('abc').value = t.abc;
   $('warnings').replaceChildren(...t.warnings.map((w) => Object.assign(document.createElement('li'), { textContent: w })));
-  drawChannels();
+  written = writtenIn(t);
+  // (the part that was being cast is gone with its tune)
+  if (part !== HAND) toHands(hands).catch(failed);
+  else drawChannels();
 }
+/** what each channel's program is when its first note comes, by the file alone */
+let written = new Map<number, Route>();
+function writtenIn(t: Tune): Map<number, Route> {
+  const out = new Map<number, Route>(), bank = new Map<number, number>(), program = new Map<number, number>();
+  for (const { data } of parseSmf(t.midi).events) {
+    const st = data[0] & 0xf0, ch = data[0] & 15;
+    if (st === 0xb0 && data[1] === 0) bank.set(ch, data[2]!);
+    else if (st === 0xc0) program.set(ch, data[1]);
+    else if (st === 0x90 && !out.has(ch)) {
+      const b = bank.get(ch) ?? 0, p = program.get(ch) ?? 0;
+      out.set(ch, (b ? router.program(b, p) : null) ?? router.byName(t.voices.find((v) => v.channel === ch)?.name) ?? router.plain(p));
+    }
+  }
+  return out;
+}
+/** who plays: the hands, and each voice of the tune. The one pressed is the one the index chooses for */
 function drawChannels(): void {
-  $('channels').replaceChildren(
-    ...tune!.voices.map((v) => {
-      const row = document.createElement('label'), select = document.createElement('select'), name = document.createElement('span');
-      row.className = 'channel';
-      name.textContent = v.name;
-      select.append(new Option('As the tune says', ''));
-      for (const s of SETS) {
-        const group = document.createElement('optgroup');
-        group.label = s.label;
-        group.append(...routes.filter((r) => setOf(r) === s).map(programOption));
-        select.append(group);
-      }
-      select.disabled = v.channel === 9;
-      select.addEventListener('change', () => {
-        const r = routes.find((x) => keyOf(x) === select.value);
-        if (r) locks.set(v.channel, r);
-        else locks.delete(v.channel);
-        replay().catch(failed);
-      });
-      row.append(name, select);
-      return row;
-    }),
-  );
+  const button = (ch: number, name: string, r: Route | undefined) => {
+    const b = document.createElement('button'), what = document.createElement('small');
+    b.className = 'part';
+    b.dataset.channel = String(ch);
+    b.setAttribute('aria-pressed', String(ch === part));
+    what.textContent = ch === DRUMS ? 'Drum kit' : (r?.name ?? 'Nothing');
+    b.append(name, what);
+    b.disabled = ch === DRUMS || !r?.voices.length;
+    b.addEventListener('click', () => {
+      part = ch;
+      choose(r!).catch(failed);
+    });
+    return b;
+  };
+  const nodes = [button(HAND, 'Your hands', hands), ...(tune?.voices ?? []).filter((v) => v.channel !== HAND).map((v) => button(v.channel, v.name, locks.get(v.channel) ?? written.get(v.channel)))];
+  if (locks.has(part)) {
+    const back = Object.assign(document.createElement('button'), { textContent: 'As the tune says' });
+    back.addEventListener('click', () => {
+      locks.delete(part);
+      choose(written.get(part)!).then(replay).catch(failed);
+    });
+    nodes.push(back);
+  }
+  $('channels').replaceChildren(...nodes);
 }
 /** the tune into the synth, if it is not there already */
 async function ready(): Promise<Synth> {
@@ -356,9 +486,9 @@ async function ready(): Promise<Synth> {
     // (a tune's voices are fewer than sixteen: the hand keeps its channel)
     await s.load(t.midi);
     await s.lockProgram(HAND, lockOf(chosen));
-    maps.refresh();
-    drawControls();
     loaded = t;
+    sync();
+    settle();
     say('');
   }
   return s;

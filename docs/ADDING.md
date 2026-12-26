@@ -71,6 +71,9 @@ music (`names`). Banks taken: 0 is General MIDI, 8 the Balkan bank, 9 the throat
 Make a package in `instruments/`, with the two halves as two exports (`.` and `./cores`), then add one line for each
 half in `bundle/src/index.ts` and `bundle/src/worklet.ts`. The tests in `bundle/test` say if the halves disagree.
 
+The player page's index and maps are made from the descriptions, so the instrument is there with nothing more to write:
+found by its name, `names`, `family`, blurb and category, and with a map of its live `controls`.
+
 A category can also stay outside this repository. Build its cores as a worklet module that calls `registerCores`, and
 add it to a running synth: `await synth.use(test, '/test-worklet.js')`.
 

@@ -14,5 +14,5 @@
     "resolveJsonModule": true,
     "types": ["node", "vite/client"]
   },
-  "include": ["packages/*/src", "instruments/*/src", "modules/*/src", "harnesses/*/src", "bundle/src", "packages/*/test", "instruments/*/test", "instruments/*/tools", "modules/*/test", "bundle/test", "test", "tools"]
+  "include": ["packages/*/src", "instruments/*/src", "modules/*/src", "harnesses/*/src", "harnesses/*/test", "bundle/src", "packages/*/test", "instruments/*/test", "instruments/*/tools", "modules/*/test", "bundle/test", "test", "tools"]
 }

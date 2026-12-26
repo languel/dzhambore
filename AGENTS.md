@@ -8,7 +8,7 @@
 * An unknown instrument, model or control is an error that says what there is. Never fall back to another instrument.
 * The worklet must parse in Safari 14.1 (`tools/check-worklet-syntax.mjs`, run by the build).
 * Reference recordings are for analysis only: never committed, never played as an instrument.
-* Quick checks: `pnpm typecheck` and `pnpm exec vitest run packages modules bundle`. Run the tests of the category you
+* Quick checks: `pnpm typecheck` and `pnpm exec vitest run packages modules bundle harnesses`. Run the tests of the category you
   touched; the whole suite takes about five minutes.
 * `LICENSE`, `NOTICE.md` and the banner in `tools/build.ts` stay with every build.
 * Four instrument tests came over failing, with the same numbers as in instruments-balkans (seen on Linux x64): the
