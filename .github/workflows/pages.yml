@@ -24,7 +24,7 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm typecheck
       - name: Test the engine, the synth, the modules and the layers
-        run: pnpm exec vitest run packages modules bundle
+        run: pnpm exec vitest run packages modules bundle harnesses
       - name: Build
         env:
           PAGES_BASE: /${{ github.event.repository.name }}/

@@ -58,7 +58,7 @@ A new category, or another model for an instrument that is there, needs no chang
 pnpm install
 pnpm dev                                   # the player page
 pnpm test                                  # everything, about five minutes
-pnpm exec vitest run packages modules bundle   # the quick part
+pnpm exec vitest run packages modules bundle harnesses   # the quick part
 pnpm render kaval kaval.wav                # one instrument to a file
 ```
 
