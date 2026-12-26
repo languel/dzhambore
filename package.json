@@ -23,6 +23,7 @@
     "@dzhambore/engine": "workspace:*",
     "@dzhambore/mapping": "workspace:*",
     "@dzhambore/midi": "workspace:*",
+    "@dzhambore/roll": "workspace:*",
     "@dzhambore/studio": "workspace:*",
     "@dzhambore/symphonic": "workspace:*",
     "@dzhambore/throat": "workspace:*",

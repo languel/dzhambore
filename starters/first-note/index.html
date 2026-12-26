@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" href="data:," />
+    <title>First note · Dzhambore starter</title>
+    <style>
+      :root { color-scheme: light dark; }
+      body { max-width: 40rem; margin: 2rem auto; padding: 0 1rem; font: 16px/1.5 system-ui, sans-serif; }
+      button, select { min-height: 44px; padding: 0 1rem; font: inherit; }
+      #keys { display: flex; gap: 4px; margin: 1rem 0; }
+      #keys button { flex: 1; min-width: 0; height: 7rem; padding: 0; touch-action: none; }
+    </style>
+  </head>
+  <body>
+    <h1>First note</h1>
+    <p>Hold a key. The first one starts the sound.</p>
+    <label>Instrument
+      <select id="instrument">
+        <option value="kaval">Kaval</option>
+        <option value="gadulka">Gadulka</option>
+        <option value="tambura">Tambura</option>
+        <option value="40">Violin</option>
+        <option value="0">Piano</option>
+      </select>
+    </label>
+    <div id="keys"></div>
+    <label>Force <input id="force" type="range" min="0" max="127" value="64" /></label>
+    <p id="status" role="status"></p>
+
+    <script type="module">
+      // Where the engine's built files are. For a copy of this page elsewhere: your own copy of the folder, or
+      // 'https://languel.github.io/dzhambore/engine/'.
+      const ENGINE = new URL('../../engine/', location.href).href;
+
+      const $ = (id) => document.getElementById(id);
+      const status = (text) => ($('status').textContent = text);
+
+      // A browser makes sound only after a click, so the synth is made at the first one, and once.
+      let ctx, starting;
+      function start() {
+        ctx ??= new AudioContext();
+        ctx.resume();
+        return (starting ??= (async () => {
+          status('Loading…');
+          const { createSynth } = await import(`${ENGINE}dzhambore.js`);
+          const synth = await createSynth(ctx, { worklet: `${ENGINE}worklet.js` });
+          synth.output.connect(ctx.destination);
+          await synth.lockProgram(0, program());
+          status('');
+          return synth;
+        })().catch((e) => {
+          starting = null; // the next click tries again
+          status(`The engine did not start: ${e.message}`);
+          throw e;
+        }));
+      }
+      // A program is an id ('kaval') or a General MIDI number (40).
+      const program = () => (/^\d+$/.test($('instrument').value) ? +$('instrument').value : $('instrument').value);
+
+      // Raw MIDI bytes: what a keyboard, a sequencer or a game would send.
+      const held = new Set();
+      async function press(note) {
+        held.add(note);
+        const synth = await start();
+        if (held.has(note)) synth.send([0x90, note, 96]); // (it may have been let go while the engine loaded)
+      }
+      async function lift(note) {
+        if (held.delete(note)) (await start()).send([0x80, note, 0]);
+      }
+      for (const [name, note] of Object.entries({ D: 62, E: 64, F: 65, G: 67, A: 69, B: 71, C: 72, 'D′': 74 })) {
+        const key = document.createElement('button');
+        key.textContent = name;
+        key.onpointerdown = (e) => (key.setPointerCapture(e.pointerId), press(note).catch(console.error));
+        key.onpointerup = key.onpointercancel = () => lift(note).catch(console.error);
+        key.onkeydown = (e) => (e.key === ' ' || e.key === 'Enter') && !e.repeat && press(note).catch(console.error);
+        key.onkeyup = key.onblur = () => lift(note).catch(console.error);
+        $('keys').append(key);
+      }
+      $('instrument').onchange = async () => (await start()).lockProgram(0, program());
+      // Controller 71 is force on every instrument: breath, bow pressure, how hard a string is plucked.
+      $('force').oninput = async () => (await start()).send([0xb0, 71, +$('force').value]);
+    </script>
+  </body>
+</html>

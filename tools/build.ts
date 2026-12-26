@@ -3,6 +3,7 @@
 //   dist/dzhambore.js   the engine, the MIDI synth, every category's descriptions (the page)
 //   dist/worklet.js     the models and the mixing desk (the audio thread)
 //   dist/abc.js         ABC notation to MIDI and to a score
+//   dist/roll.js        a piano roll of a MIDI file
 //   dist/mapping.js     expressions that move controls, MIDI keyboards in
 //   dist/instruments.json  every instrument, program and control, for tools that only read
 import { build } from 'esbuild';
@@ -28,6 +29,7 @@ const entries: [file: string, entry: string, banner: string][] = [
   ['dzhambore.js', 'bundle/src/index.ts', BANNER],
   ['worklet.js', 'bundle/src/worklet.ts', BANNER],
   ['abc.js', 'modules/abc/src/index.ts', `${BANNER}\n${ABCJS}`],
+  ['roll.js', 'modules/roll/src/index.ts', BANNER],
   ['mapping.js', 'modules/mapping/src/index.ts', BANNER],
 ];
 for (const [file, entry, js] of entries)
@@ -47,6 +49,10 @@ cpSync(join(ROOT, 'node_modules/abcjs/LICENSE.md'), join(OUT, 'licenses/abcjs.tx
 const site = join(ROOT, 'harnesses/player/public/engine');
 rmSync(site, { recursive: true, force: true });
 cpSync(OUT, site, { recursive: true });
+// and the starters are published beside it, to try and to copy
+const starters = join(ROOT, 'harnesses/player/public/starters');
+rmSync(starters, { recursive: true, force: true });
+cpSync(join(ROOT, 'starters'), starters, { recursive: true });
 
 const kb = (n: number) => `${(n / 1024).toFixed(0)} kB`.padStart(8);
 for (const [file] of entries) {

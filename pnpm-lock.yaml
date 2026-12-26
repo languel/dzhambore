@@ -26,6 +26,9 @@ importers:
       '@dzhambore/midi':
         specifier: workspace:*
         version: link:packages/midi
+      '@dzhambore/roll':
+        specifier: workspace:*
+        version: link:modules/roll
       '@dzhambore/studio':
         specifier: workspace:*
         version: link:packages/studio
@@ -98,6 +101,9 @@ importers:
       '@dzhambore/mapping':
         specifier: workspace:*
         version: link:../../modules/mapping
+      '@dzhambore/roll':
+        specifier: workspace:*
+        version: link:../../modules/roll
 
   instruments/balkan:
     dependencies:
@@ -139,6 +145,12 @@ importers:
         version: 6.7.3
 
   modules/mapping: {}
+
+  modules/roll:
+    dependencies:
+      '@dzhambore/midi':
+        specifier: workspace:*
+        version: link:../../packages/midi
 
   packages/engine: {}
 

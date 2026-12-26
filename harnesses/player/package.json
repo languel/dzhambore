@@ -9,6 +9,7 @@
   "dependencies": {
     "@dzhambore/abc": "workspace:*",
     "@dzhambore/bundle": "workspace:*",
-    "@dzhambore/mapping": "workspace:*"
+    "@dzhambore/mapping": "workspace:*",
+    "@dzhambore/roll": "workspace:*"
   }
 }

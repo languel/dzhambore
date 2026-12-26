@@ -41,6 +41,7 @@ jobs:
           trap 'kill $!' EXIT
           sleep 1
           node tools/check-player.mjs "http://127.0.0.1:5310/$SITE_NAME/"
+          node tools/check-starters.mjs "http://127.0.0.1:5310/$SITE_NAME/"
       - uses: actions/upload-pages-artifact@v5
         if: github.ref == 'refs/heads/main'
         with:

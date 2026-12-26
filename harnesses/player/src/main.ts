@@ -1,6 +1,7 @@
 // The smallest useful harness: a page around the synth. It holds no sound of its own, and what it does to the engine it
 // does through the same calls any other harness has.
 import { createScore, splitTunes, tuneFromAbc, tuneFromMidi, type Tune } from '@dzhambore/abc';
+import { createRoll } from '@dzhambore/roll';
 import { EXAMPLES, GROUPS } from '@dzhambore/abc/examples';
 import { Catalog, createSynth, fromNormal, Router, SETS, toNormal, type Route, type Synth } from '@dzhambore/bundle';
 import { connectMidi, Mappings } from '@dzhambore/mapping';
@@ -270,14 +271,48 @@ $('midi').addEventListener('click', async () => {
 });
 
 // ---------------------------------------------------------------- a tune
-const score = createScore($('score'), { onClickNote: ({ seconds }) => seconds !== null && seek(seconds) });
+const score = createScore($('score'), { onClickNote: ({ seconds }) => seconds !== null && seek(seconds).catch(failed) });
+const roll = createRoll($('roll'), { onSeek: (seconds) => seek(seconds).catch(failed) });
+/** the one that is seen: both take the time the same way */
+const view = () => (seen === 'score' ? score : roll);
+let seen: 'score' | 'roll' = 'score';
+let wanted: 'score' | 'roll' = remembered() === 'roll' ? 'roll' : 'score';
+// (a page inside another may be kept from its storage)
+function remembered(): string | null {
+  try {
+    return localStorage.getItem('view');
+  } catch {
+    return null;
+  }
+}
+
+/** the score or the roll, as was chosen: a MIDI file has no score */
+function show(): void {
+  seen = tune?.abc ? wanted : 'roll';
+  $('score-box').hidden = seen !== 'score';
+  $('roll').hidden = seen !== 'roll';
+  $<HTMLButtonElement>('view-score').disabled = !tune?.abc;
+  for (const v of ['score', 'roll']) $(`view-${v}`).setAttribute('aria-pressed', String(seen === v));
+  // (a score is measured as it is drawn, so it is drawn when it is seen)
+  if (seen === 'score' && !$('score').firstChild) score.render(tune!.abc);
+  if (synth && loaded === tune && synth.position > 0) view().at(synth.position);
+}
+for (const v of ['score', 'roll'] as const)
+  $(`view-${v}`).addEventListener('click', () => {
+    wanted = v;
+    try {
+      localStorage.setItem('view', v);
+    } catch {}
+    show();
+  });
 
 function setTune(t: Tune): void {
   tune = t;
   locks.clear();
   score.clear();
-  if (t.abc) score.render(t.abc);
-  else $('score').replaceChildren();
+  $('score').replaceChildren();
+  roll.render(t.midi);
+  show();
   $<HTMLTextAreaElement>('abc').value = t.abc;
   $('warnings').replaceChildren(...t.warnings.map((w) => Object.assign(document.createElement('li'), { textContent: w })));
   drawChannels();
@@ -355,6 +390,7 @@ $('play').addEventListener('click', async () => {
 $('stop').addEventListener('click', () => {
   synth?.stop();
   score.clear();
+  roll.clear();
 });
 $('seek').addEventListener('change', () => seek((+$<HTMLInputElement>('seek').value / 1000) * (synth?.duration ?? 0)).catch(failed));
 $('room').addEventListener('input', () => synth?.setRoom(+$<HTMLInputElement>('room').value / 100));
@@ -367,7 +403,7 @@ function frame(): void {
     $('time').textContent = `${clock(position)} / ${clock(duration)}`;
     if (playing) {
       if (!$('seek').matches(':active')) $<HTMLInputElement>('seek').value = String((1000 * position) / (duration || 1));
-      if (tune?.abc) score.at(position);
+      view().at(position);
     }
   }
   requestAnimationFrame(frame);

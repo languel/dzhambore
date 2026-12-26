@@ -1,0 +1,10 @@
+{
+  "name": "@dzhambore/roll",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "description": "A piano roll of any Standard MIDI File that follows a clock.",
+  "exports": { ".": "./src/index.ts" },
+  "dependencies": { "@dzhambore/midi": "workspace:*" }
+}
