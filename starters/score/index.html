@@ -22,8 +22,8 @@
   <body>
     <h1>Score</h1>
     <div class="row">
-      <button id="play">Play</button>
-      <button id="stop">Stop</button>
+      <button id="play" disabled>Play</button>
+      <button id="stop" disabled>Stop</button>
       <input id="seek" type="range" min="0" max="1" step="0.001" value="0" aria-label="Position" />
       <span id="time">0:00</span>
       <label>Show <select id="view"><option value="score">Score</option><option value="roll">Piano roll</option></select></label>
@@ -89,6 +89,9 @@ V:2 name="Tambura" clef=bass
       $('play').onclick = () => (busy() ? player.pause() : player.play());
       $('stop').onclick = () => player.stop();
       $('seek').onchange = () => player.play(+$('seek').value * player.duration);
+
+      // (until here a click would have been lost)
+      $('play').disabled = $('stop').disabled = false;
 
       (function draw() {
         const { state, position, duration } = player;
