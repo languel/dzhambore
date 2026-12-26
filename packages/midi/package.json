@@ -1,0 +1,10 @@
+{
+  "name": "@dzhambore/midi",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "description": "A sixteen-channel MIDI synthesizer over any categories of instruments: programs, kits, controller maps, MIDI files.",
+  "exports": { ".": "./src/index.ts", "./*": "./src/*.ts" },
+  "dependencies": { "@dzhambore/engine": "workspace:*", "@dzhambore/studio": "workspace:*" }
+}

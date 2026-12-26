@@ -1,0 +1,14 @@
+{
+  "name": "@dzhambore/player",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "description": "A page that plays ABC, MIDI files and a keyboard on the engine: the smallest harness.",
+  "scripts": { "dev": "vite", "build": "vite build" },
+  "dependencies": {
+    "@dzhambore/abc": "workspace:*",
+    "@dzhambore/bundle": "workspace:*",
+    "@dzhambore/mapping": "workspace:*"
+  }
+}

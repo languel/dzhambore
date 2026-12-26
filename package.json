@@ -1,0 +1,38 @@
+{
+  "name": "dzhambore-workspace",
+  "description": "A music engine of steerable instrument models, by category, with harnesses kept apart.",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "packageManager": "pnpm@10.34.6",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "pnpm build:lib && pnpm --filter @dzhambore/player dev",
+    "build": "pnpm build:lib && pnpm --filter @dzhambore/player build",
+    "build:lib": "tsx tools/build.ts",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "render": "tsx tools/render.ts"
+  },
+  "devDependencies": {
+    "@dzhambore/abc": "workspace:*",
+    "@dzhambore/balkan": "workspace:*",
+    "@dzhambore/bundle": "workspace:*",
+    "@dzhambore/engine": "workspace:*",
+    "@dzhambore/mapping": "workspace:*",
+    "@dzhambore/midi": "workspace:*",
+    "@dzhambore/studio": "workspace:*",
+    "@dzhambore/symphonic": "workspace:*",
+    "@dzhambore/voice": "workspace:*",
+    "@playwright/test": "1.65.0",
+    "@types/node": "^24.0.0",
+    "abcjs": "^6.7.3",
+    "esbuild": "0.28.2",
+    "tsx": "4.23.15",
+    "typescript": "7.0.2",
+    "vite": "8.3.6",
+    "vitest": "5.1.0"
+  }
+}

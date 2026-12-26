@@ -1,0 +1,17 @@
+{
+  "name": "@dzhambore/bundle",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "description": "The engine with every category in this repository, as a harness loads it.",
+  "exports": { ".": "./src/index.ts", "./worklet": "./src/worklet.ts" },
+  "dependencies": {
+    "@dzhambore/balkan": "workspace:*",
+    "@dzhambore/engine": "workspace:*",
+    "@dzhambore/midi": "workspace:*",
+    "@dzhambore/studio": "workspace:*",
+    "@dzhambore/symphonic": "workspace:*",
+    "@dzhambore/voice": "workspace:*"
+  }
+}

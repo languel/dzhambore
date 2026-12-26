@@ -1,0 +1,50 @@
+// The controls of the voices: what each model's dials are, in their own units (engine/src/controls.ts says how to
+// read one). The ranges are those over which each model stays a playable instrument.
+
+import { control, DYNAMIC, human, PRESSURE, ROOM, type ControlSpec } from '@dzhambore/engine';
+
+export const CONTROLS = {
+  choir: [
+    control('vowel', 'Vowel', 'place', 0, 5, 'u o a ъ e i', 'Where the tongue and the lips shape the tube, moved continuously while the voices sound: /u/ (0), /o/ (1), /a/ (2), /ɤ/, the Bulgarian ъ (3), /e/ (4), /i/ (5).'),
+    control('twang', 'Twang', 'brightness', 0, 1, '', 'The throat over the folds narrowed: a plain tone (0) … the bright ring of a Bulgarian choir, the cluster of the upper formants carried over everything (1).'),
+    control('effort', 'Effort', 'force', 0, 1, '', 'The folds pressed together: soft and breathy (0) … pressed, closing hard, every harmonic (1).'),
+    control('breath', 'Breath', 'noise', 0, 1, '', 'Air in the tone, in the band of the glottis’s turbulence (about 0.6–3 kHz): none (0) … whispered (1).'),
+    control('tone', 'Tone', 'tone', 0, 1, '', 'A low-pass over the whole choir: dark (0, 2 kHz) … open (1, 16 kHz). 0.5, its default, is 5.7 kHz.'),
+    control('vibrato', 'Vibrato', 'vibrato', 0, 60, 'cents', 'The voice’s vibrato. Bulgarian singing has almost none: its default is 0.'),
+    control('singers', 'Singers', 'section', 1, 4, 'a note', 'Each note sung by a section in unison: one voice … four, a few cents apart, beating and shimmering.', { curve: 'step', step: 1 }),
+    control('spread', 'Spread', 'body', 0, 40, 'cents', 'How far apart a section’s singers are: in tune (0) … a wide, shimmering chorus.'),
+    control('scoop', 'Scoop', 'onset', 0, 300, 'cents', 'The slide up into a note from below.'),
+    control('yelp', 'Yelp', 'ending', 0, 1, '', 'The izvik at a note’s end: none (0) … the voice thrown up a fifth, flipped and cut by the glottis (1).'),
+    control('size', 'Size', 'other', 0.8, 1.2, '× 14.5 cm', 'The tube’s length: a child (0.8) … a woman (1) … a man (1.2). Rebuilds the voices.', { live: false }),
+    control('width', 'Width', 'other', 0, 1, '', 'The voices spread across the stereo field.'),
+    PRESSURE,
+    DYNAMIC,
+    { id: 'consonant', label: 'Onset consonant', kind: 'native', native: 87, min: 0, max: 127, curve: 'step', step: 1, unit: '', live: true, role: 'consonant', words: true, doc: 'A consonant before the next note’s vowel, sent before the note: its index in the engine’s PHONES + 1 (0 clears; + 64 holds it to the note’s end, a hum). Several in turn make a cluster (str).' },
+    { id: 'coda', label: 'Coda consonant', kind: 'native', native: 88, min: 0, max: 127, curve: 'step', step: 1, unit: '', live: true, role: 'coda', words: true, doc: 'A consonant after the vowel of the notes sounding, sung as they end: its index in PHONES + 1 (0 clears).' },
+    { id: 'slide', label: 'Slide', kind: 'native', native: 132, min: -1200, max: 1200, curve: 'bipolar', center: 0, unit: 'cents', live: true, role: 'gliss', doc: 'Every voice slid off its note, up (+) or down (−), as far as an octave, glided over 25 ms: a call’s long slide up to its cry (eeeiii) or its fall. 0 (CC 64) is the note itself.' },
+    control('diction', 'Diction', 'diction', 0, 1, '', 'The consonants: soft, the voice humming on under its stops and its hiss darker, a gesture of the line (0) … crisp, as spoken (1). 0.3, its default, keeps them heard and gentle.'),
+    { id: 'syllable', label: 'Syllable vowel', kind: 'native', native: 89, min: 0, max: 5, curve: 'linear', unit: 'u o a ъ e i', live: true, role: 'syllable', words: true, doc: 'The next note’s own vowel (the vowel knob is every note’s): /u/ (0) … /i/ (5).' },
+    human('The singers: each one’s slow pitch wander, jitter and shimmer, her scoop. 0 the model alone.'),
+    ROOM,
+  ],
+  chant: [
+    control('mouth', 'Mouth', 'place', 0, 1, '', 'The tongue, the jaw and the lips along one path, the second resonance climbing from 690 to 1680 Hz: drawn back and dark (0) … forward and open (1). It carries the overtone from harmonic to harmonic.'),
+    control('overtone', 'Overtone', 'brightness', 0, 1, '', 'How exactly the mouth is set on a harmonic, and how long it rings: a dark vowel (0) … one overtone singing over the drone (1).'),
+    control('lips', 'Lips', 'lip', 0, 1, '', 'The lips drawn together from where the mouth has them: open (0) … shut (1): a hum, with the nose open.'),
+    control('nose', 'Nose', 'nose', 0, 1, '', 'The soft palate let down: the nose shut off (0) … open beside the mouth (1).'),
+    control('shaping', 'Shaping', 'shape', 0, 2, '', 'How much each note is a gesture: the parts straight to their places (0) … opened out of a hum, the breath, larynx, tongue and lips moving together, and closed again (1) … more (2).'),
+    control('grind', 'Throat', 'grind', 0, 1, '', 'The false folds drawn together over the vocal folds: apart, a plain bass voice (under 0.3) … beating once for every two, the octave fallen: the chant (1). Over G2 the voice is always plain.'),
+    control('effort', 'Effort', 'force', 0, 1, '', 'The breath’s push and the folds’ grip.'),
+    control('breath', 'Breath', 'noise', 0, 3, '×', 'The flow’s own turbulence: none (0) … as it is (1) … windy (3).'),
+    control('drift', 'Drift', 'drift', 0, 2, '', 'How far the mouth strays over a held note, from overtone to overtone: still (0) … wandering (2).'),
+    control('chest', 'Chest', 'other', 0, 1, '', 'The low sound of the chest and the throat’s walls under the mouth’s.'),
+    control('singers', 'Monks', 'section', 1, 4, 'a note', 'Voices to a note, each his own larynx, throat and breath: they come in and breathe apart.', { curve: 'step', step: 1 }),
+    control('spread', 'Spread', 'body', 0, 2, '×', 'How unlike in pitch several are.'),
+    control('width', 'Width', 'other', 0, 1, '', 'The voices spread across the stereo field.'),
+    PRESSURE,
+    DYNAMIC,
+    { id: 'slide', label: 'Slide', kind: 'native', native: 132, min: -1200, max: 1200, curve: 'bipolar', center: 0, unit: 'cents', live: true, role: 'gliss', doc: 'The voice slid off its note, up (+) or down (−).' },
+    human('The monk: his ear holding the pitch, his breath, his heartbeat, his wandering mouth, one side of his larynx slacker than the other. 0 the tissue and the air alone.'),
+    ROOM,
+  ],
+} satisfies Record<string, ControlSpec[]>;

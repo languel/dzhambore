@@ -1,0 +1,10 @@
+{
+  "name": "@dzhambore/engine",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "description": "Plays instrument models by MIDI-like events, in an AudioWorklet or offline. Knows no instrument.",
+  "exports": { ".": "./src/index.ts", "./contract": "./src/contract.ts", "./worklet": "./src/worklet.ts", "./analysis": "./src/analysis/index.ts", "./analysis/*": "./src/analysis/*.ts", "./dsp/*": "./src/dsp/*.ts" },
+  "dependencies": {}
+}

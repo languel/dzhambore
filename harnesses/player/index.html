@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Dzhambore</title>
+    <meta name="description" content="Play modelled instruments from ABC notation, MIDI files, a MIDI keyboard or this page." />
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='13' fill='%23234e52'/><circle cx='16' cy='16' r='5' fill='%23f2c14e'/></svg>" />
+  </head>
+  <body>
+    <header>
+      <h1>Dzhambore</h1>
+      <button id="play" class="primary">Play</button>
+      <button id="stop">Stop</button>
+      <input id="seek" type="range" min="0" max="1000" value="0" aria-label="Position" />
+      <span id="time" class="time">0:00 / 0:00</span>
+      <label>Room <input id="room" type="range" min="0" max="100" value="32" /></label>
+      <span id="status" role="status"></span>
+    </header>
+    <main>
+      <section class="play" aria-labelledby="play-h">
+        <h2 id="play-h">Instrument</h2>
+        <div class="row">
+          <label>Category <select id="set"></select></label>
+          <label>Program <select id="program"></select></label>
+          <label id="model-box" hidden>Model <select id="model"></select></label>
+          <button id="midi">Connect MIDI keyboard</button>
+        </div>
+        <p id="about" class="about"></p>
+        <div id="keys" class="keys" aria-label="Keyboard"></div>
+        <p class="hint">Click the keys, or use the letters A to K on your keyboard, Z and X for the octave.</p>
+        <div id="controls" class="controls"></div>
+      </section>
+      <section class="tune" aria-labelledby="tune-h">
+        <h2 id="tune-h">Tune</h2>
+        <div class="row">
+          <label>Example <select id="examples"></select></label>
+          <label class="file">Open .abc or .mid <input id="file" type="file" accept=".abc,.txt,.mid,.midi" /></label>
+          <button id="save-midi">Save .mid</button>
+        </div>
+        <p id="credit" class="about"></p>
+        <div class="score"><div id="score"></div></div>
+        <details>
+          <summary>ABC text</summary>
+          <textarea id="abc" spellcheck="false" aria-label="ABC text"></textarea>
+        </details>
+        <ul id="warnings"></ul>
+        <h3>Who plays</h3>
+        <div id="channels"></div>
+      </section>
+    </main>
+    <footer>
+      Built on <a href="https://github.com/wustep/instruments">instruments</a> by Stephen Wu (MIT). <a href="https://github.com/languel/dzhambore">Source</a>
+    </footer>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

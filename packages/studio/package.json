@@ -1,0 +1,10 @@
+{
+  "name": "@dzhambore/studio",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "description": "A mixing desk: strips, a hall, a granular cloud, an echo and a master.",
+  "exports": { ".": "./src/index.ts", "./worklet": "./src/worklet.ts", "./*": "./src/*.ts" },
+  "dependencies": { "@dzhambore/engine": "workspace:*" }
+}

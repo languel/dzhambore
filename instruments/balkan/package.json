@@ -1,0 +1,19 @@
+{
+  "name": "@dzhambore/balkan",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "description": "Balkan and other folk instruments, physically modelled.",
+  "exports": {
+    ".": "./src/index.ts",
+    "./controls": "./src/controls.ts",
+    "./cores": "./src/cores.ts",
+    "./cores/*": "./src/cores/*.ts",
+    "./programs": "./src/programs.ts"
+  },
+  "dependencies": {
+    "@dzhambore/engine": "workspace:*",
+    "@dzhambore/symphonic": "workspace:*"
+  }
+}

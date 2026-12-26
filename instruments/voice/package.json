@@ -1,0 +1,17 @@
+{
+  "name": "@dzhambore/voice",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "description": "Modelled voices.",
+  "exports": {
+    ".": "./src/index.ts",
+    "./controls": "./src/controls.ts",
+    "./cores": "./src/cores.ts",
+    "./cores/*": "./src/cores/*.ts"
+  },
+  "dependencies": {
+    "@dzhambore/engine": "workspace:*"
+  }
+}

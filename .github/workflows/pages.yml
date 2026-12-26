@@ -1,0 +1,81 @@
+name: Test and publish
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm typecheck
+      - name: Test the engine, the synth, the modules and the layers
+        run: pnpm exec vitest run packages modules bundle
+      - name: Build
+        env:
+          PAGES_BASE: /${{ github.event.repository.name }}/
+        run: pnpm build
+      - name: Play the page
+        env:
+          SITE_NAME: ${{ github.event.repository.name }}
+        run: |
+          pnpm exec playwright install --with-deps chromium
+          site="$RUNNER_TEMP/site"
+          mkdir -p "$site"
+          ln -s "$PWD/harnesses/player/dist" "$site/$SITE_NAME"
+          python3 -m http.server 5310 --bind 127.0.0.1 --directory "$site" &
+          trap 'kill $!' EXIT
+          sleep 1
+          node tools/check-player.mjs "http://127.0.0.1:5310/$SITE_NAME/"
+      - uses: actions/upload-pages-artifact@v5
+        if: github.ref == 'refs/heads/main'
+        with:
+          path: harnesses/player/dist
+
+  instruments:
+    # the models themselves, a few minutes: a third at a time
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3]
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec vitest run instruments --shard ${{ matrix.shard }}/3
+
+  deploy:
+    if: github.ref == 'refs/heads/main'
+    needs: build
+    runs-on: ubuntu-latest
+    concurrency: github-pages
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/deploy-pages@v5
+        id: deployment

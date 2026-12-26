@@ -1,0 +1,47 @@
+{
+  "twang": 0,
+  "shapes": {
+    "u": {
+      "tongue": 0.321,
+      "constrict": 0.123,
+      "jaw": 2.337,
+      "lips": 0.212,
+      "round": 0.403
+    },
+    "o": {
+      "tongue": 0.303,
+      "constrict": 0.248,
+      "jaw": 3.695,
+      "lips": 0.532,
+      "round": 0.379
+    },
+    "a": {
+      "tongue": 0.12,
+      "constrict": 0.369,
+      "jaw": 8.116,
+      "lips": 5.927,
+      "round": 0.478
+    },
+    "ɤ": {
+      "tongue": 0.206,
+      "constrict": 1.338,
+      "jaw": 5.225,
+      "lips": 0.552,
+      "round": 0.209
+    },
+    "e": {
+      "tongue": 0.717,
+      "constrict": 1.879,
+      "jaw": 5.617,
+      "lips": 4.369,
+      "round": 0.221
+    },
+    "i": {
+      "tongue": 0.653,
+      "constrict": 0.327,
+      "jaw": 1.055,
+      "lips": 6.811,
+      "round": 0.896
+    }
+  }
+}

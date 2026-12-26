@@ -1,0 +1,6 @@
+packages:
+  - packages/*
+  - instruments/*
+  - modules/*
+  - harnesses/*
+  - bundle

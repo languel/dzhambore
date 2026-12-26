@@ -1,0 +1,9 @@
+{
+  "name": "@dzhambore/mapping",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "description": "Expressions over time and named inputs that move an instrument's controls, and MIDI keyboards in.",
+  "exports": { ".": "./src/index.ts" }
+}

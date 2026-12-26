@@ -1,0 +1,10 @@
+{
+  "name": "@dzhambore/abc",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "description": "ABC notation to a performed MIDI file, and to a score that follows the clock.",
+  "exports": { ".": "./src/index.ts", "./examples": "./src/examples.ts", "./score": "./src/score.ts" },
+  "dependencies": { "@dzhambore/voice": "workspace:*", "abcjs": "^6.7.3" }
+}
