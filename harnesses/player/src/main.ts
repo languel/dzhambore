@@ -80,6 +80,7 @@ function drawKeys(): void {
 }
 async function press(id: string, note: number, velocity = 92): Promise<void> {
   if (down.has(id)) return;
+  hush();
   down.set(id, note);
   const s = await start();
   if (down.get(id) === note) s.noteOn(HAND, note, velocity);
@@ -125,6 +126,8 @@ function drawPrograms(): void {
 }
 async function choose(r: Route): Promise<void> {
   chosen = r;
+  hush();
+  for (const b of $('singers').children) b.setAttribute('aria-pressed', String((b as HTMLElement).dataset.id === r.id));
   $<HTMLSelectElement>('set').value = setOf(r).id;
   drawPrograms();
   $<HTMLSelectElement>('program').value = keyOf(r);
@@ -172,6 +175,82 @@ function drawControls(wait = true): void {
   // (made a moment ago: its parameters may still be on their way)
   if (wait && own) own.ready.then(() => drawControls(false), () => {});
 }
+
+// ---------------------------------------------------------------- the category at the top of the page
+const featured = SETS.find((s) => s.id === 'throat')!;
+/** rendered from the models in this repository, with their controls moving (harnesses/player/public/heard) */
+const HEARD: [file: string, title: string][] = [
+  ['balkan-harmony', 'Balkan harmony: three women and a man, in close seconds over a drone'],
+  ['throat-singing', 'Throat singing: the voice drops an octave, then a melody of overtones'],
+  ['rusalka', 'Rusalka: two of them, over the water'],
+  ['kikimora', 'Kikimora: muttering behind the stove'],
+  ['leshy', 'Leshy: low in the forest'],
+  ['one-note-many-bodies', 'One note, many bodies: vowel, muscles, size, neck, then the false folds'],
+];
+let singing: { note: number; timers: number[] } | null = null;
+/** end the phrase a card began */
+function hush(): void {
+  if (!singing) return;
+  singing.timers.forEach(clearTimeout);
+  synth?.noteOff(HAND, singing.note);
+  singing = null;
+}
+/** choose a voice and let it sing a short phrase, one note tied to the next */
+async function sing(r: Route): Promise<void> {
+  await choose(r);
+  const s = await start();
+  if (chosen !== r) return;
+  hush();
+  quiet();
+  const { centre, hi } = router.voice(r.voices[0]).instrument;
+  const now: { note: number; timers: number[] } = (singing = { note: centre, timers: [] });
+  s.noteOn(HAND, centre, 92);
+  [Math.min(hi, centre + 3), Math.min(hi, centre + 2), centre].forEach((note, i) =>
+    now.timers.push(
+      window.setTimeout(() => {
+        const old = now.note;
+        now.note = note;
+        s.noteOn(HAND, note, 92);
+        s.noteOff(HAND, old);
+      }, 1100 + i * 700),
+    ),
+  );
+  now.timers.push(window.setTimeout(hush, 4600));
+}
+/** stop the recordings, but for one */
+const quiet = (but?: EventTarget | null) => $('heard').querySelectorAll('audio').forEach((a) => a !== but && a.pause());
+$('feature-h').textContent = 'Throats and creatures';
+$('feature-about').textContent = `${featured.blurb} Press one to hear it, then play it on the keys and move its controls below.`;
+$('singers').replaceChildren(
+  ...routes.filter((r) => setOf(r) === featured).map((r) => {
+    const b = document.createElement('button'), name = document.createElement('strong'), about = document.createElement('span');
+    b.className = 'singer';
+    b.dataset.id = String(r.id);
+    name.textContent = r.name;
+    about.textContent = router.voice(r.voices[0]).instrument.blurb;
+    b.append(name, about);
+    b.addEventListener('click', () => sing(r).catch(failed));
+    return b;
+  }),
+);
+$('heard').replaceChildren(
+  ...HEARD.map(([file, title]) => {
+    const f = document.createElement('figure'), c = document.createElement('figcaption'), a = document.createElement('audio');
+    c.textContent = title;
+    a.controls = true;
+    a.preload = 'none';
+    a.src = `${import.meta.env.BASE_URL}heard/${file}.mp3`;
+    a.setAttribute('aria-label', title);
+    a.addEventListener('play', () => {
+      hush();
+      synth?.pause();
+      quiet(a);
+    });
+    f.append(c, a);
+    return f;
+  }),
+);
+
 $('set').replaceChildren(...SETS.map((s) => new Option(s.label, s.id)));
 $('set').addEventListener('change', () => choose(routes.find((r) => setOf(r).id === $<HTMLSelectElement>('set').value)!).catch(failed));
 $('program').addEventListener('change', () => choose(routes.find((r) => keyOf(r) === $<HTMLSelectElement>('program').value)!).catch(failed));
@@ -265,7 +344,10 @@ async function seek(seconds: number): Promise<void> {
 $('play').addEventListener('click', async () => {
   try {
     if (synth?.playing) synth.pause();
-    else (await ready()).play();
+    else {
+      quiet();
+      (await ready()).play();
+    }
   } catch (e) {
     failed(e);
   }

@@ -4,7 +4,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Dzhambore</title>
-    <meta name="description" content="Play modelled instruments from ABC notation, MIDI files, a MIDI keyboard or this page." />
+    <meta name="description" content="Play modelled instruments, throats and creatures from ABC notation, MIDI files, a MIDI keyboard or this page." />
     <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='13' fill='%23234e52'/><circle cx='16' cy='16' r='5' fill='%23f2c14e'/></svg>" />
   </head>
   <body>
@@ -18,6 +18,13 @@
       <span id="status" role="status"></span>
     </header>
     <main>
+      <section class="feature" aria-labelledby="feature-h">
+        <h2 id="feature-h"></h2>
+        <p id="feature-about" class="about"></p>
+        <div id="singers" class="singers"></div>
+        <h3>Recorded from these voices</h3>
+        <div id="heard" class="heard"></div>
+      </section>
       <section class="play" aria-labelledby="play-h">
         <h2 id="play-h">Instrument</h2>
         <div class="row">
