@@ -14,3 +14,5 @@
 * Four instrument tests came over failing, with the same numbers as in instruments-balkans (seen on Linux x64): the
   violin's top notes at half rate (`high-notes`), the low trumpet at 22.05 kHz (`tone`), a soft line of quavers on the
   bass (`bow-player`), the hurdy-gurdy's buzz (`fiddles`). They are open faults, not to be loosened.
+* Comments in the models cite `scripts/…`, `apps/web/…` and `docs/…`: the measurements behind a number. Those files are
+  in instruments-balkans.
