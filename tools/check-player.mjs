@@ -46,6 +46,20 @@ for (const set of await page.locator('#set option').evaluateAll((o) => o.map((x)
   heard(`${set}: ${await page.locator('#program option:checked').textContent()}`, await peak(1200));
   await page.evaluate((n) => window.synth.noteOff(15, n), note);
 }
+// the cards at the top: each sings its phrase, and ends it
+for (const card of await page.locator('.singer').all()) {
+  await page.evaluate(() => window.synth.panic());
+  await card.click();
+  heard(`card: ${await card.locator('strong').textContent()}`, await peak(2500));
+}
+for (const src of await page.locator('#heard audio').evaluateAll((a) => a.map((x) => x.src))) {
+  const seconds = await page.evaluate((src) => new Promise((done) => {
+    const a = new Audio(src);
+    a.onloadedmetadata = () => done(a.duration);
+    a.onerror = () => done(0);
+  }), src);
+  if (!(seconds > 1)) errors.push(`${src} does not load`);
+}
 await browser.close();
 if (errors.length) {
   console.error(errors.join('\n'));
