@@ -25,18 +25,20 @@
         <h3>Recorded from these voices</h3>
         <div id="heard" class="heard"></div>
       </section>
-      <section class="who" aria-labelledby="who-h">
-        <h2 id="who-h">Who plays</h2>
-        <div id="channels" class="parts" role="group" aria-label="Whose instrument to choose"></div>
-        <input id="find" type="search" placeholder="Search instruments" aria-label="Search instruments" autocomplete="off" spellcheck="false" />
-        <div id="sets" class="chips" role="group" aria-label="Category"></div>
-        <div class="row narrow">
-          <label>Family <select id="family"></select></label>
-          <label class="check"><input id="all" type="checkbox" /> General MIDI stand-ins too</label>
-        </div>
-        <p id="found" class="hint" role="status"></p>
-        <div id="index" class="index"></div>
-      </section>
+      <div class="side">
+        <section class="who" aria-labelledby="who-h">
+          <h2 id="who-h">Who plays</h2>
+          <div id="channels" class="parts" role="group" aria-label="Whose instrument to choose"></div>
+          <input id="find" type="search" placeholder="Search instruments" aria-label="Search instruments" autocomplete="off" spellcheck="false" />
+          <div id="sets" class="chips" role="group" aria-label="Category"></div>
+          <div class="row narrow">
+            <label>Family <select id="family"></select></label>
+            <label class="check"><input id="all" type="checkbox" /> General MIDI stand-ins too</label>
+          </div>
+          <p id="found" class="hint" role="status"></p>
+          <div id="index" class="index"></div>
+        </section>
+      </div>
       <section class="play" aria-labelledby="play-h">
         <div class="head">
           <h2 id="play-h">Instrument</h2>
