@@ -11,6 +11,7 @@ Dzhambore began on 2026-12-26. Its code was carried over from
 |---|---|
 | `packages/engine` (the DSP, the analysis, the host), `instruments/symphonic` | Stephen Wu's engine, rearranged so that the host names no instrument |
 | `instruments/balkan`, `instruments/voice` | written in instruments-balkans; a core derived from one of the engine's says so in its header |
+| `instruments/throat` | written here: the folds and the air from the literature named in the source, the mouth from `instruments/voice` (Chimera). The idea of a voice steered by its muscles is that of [Glassvoice](https://github.com/nicholaslocascio/glassvoice) (Nicholas LoCascio, MIT); none of its code is used |
 | `packages/midi`, `packages/studio` | written in instruments-balkans on top of the engine |
 | `modules/abc`, `modules/mapping`, parts of `harnesses/player` | abcmidi, by way of instruments-balkans |
 

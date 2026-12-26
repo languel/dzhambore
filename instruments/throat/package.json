@@ -1,0 +1,16 @@
+{
+  "name": "@dzhambore/throat",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "description": "Voices made by muscles and breath in a body that can be changed: people, throat singers, creatures.",
+  "exports": {
+    ".": "./src/index.ts",
+    "./cores": "./src/cores.ts"
+  },
+  "dependencies": {
+    "@dzhambore/engine": "workspace:*",
+    "@dzhambore/voice": "workspace:*"
+  }
+}

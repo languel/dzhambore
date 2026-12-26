@@ -32,6 +32,9 @@ importers:
       '@dzhambore/symphonic':
         specifier: workspace:*
         version: link:instruments/symphonic
+      '@dzhambore/throat':
+        specifier: workspace:*
+        version: link:instruments/throat
       '@dzhambore/voice':
         specifier: workspace:*
         version: link:instruments/voice
@@ -77,6 +80,9 @@ importers:
       '@dzhambore/symphonic':
         specifier: workspace:*
         version: link:../instruments/symphonic
+      '@dzhambore/throat':
+        specifier: workspace:*
+        version: link:../instruments/throat
       '@dzhambore/voice':
         specifier: workspace:*
         version: link:../instruments/voice
@@ -107,6 +113,15 @@ importers:
       '@dzhambore/engine':
         specifier: workspace:*
         version: link:../../packages/engine
+
+  instruments/throat:
+    dependencies:
+      '@dzhambore/engine':
+        specifier: workspace:*
+        version: link:../../packages/engine
+      '@dzhambore/voice':
+        specifier: workspace:*
+        version: link:../voice
 
   instruments/voice:
     dependencies:

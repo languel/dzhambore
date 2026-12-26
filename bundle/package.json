@@ -12,6 +12,7 @@
     "@dzhambore/midi": "workspace:*",
     "@dzhambore/studio": "workspace:*",
     "@dzhambore/symphonic": "workspace:*",
+    "@dzhambore/throat": "workspace:*",
     "@dzhambore/voice": "workspace:*"
   }
 }
