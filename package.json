@@ -28,6 +28,7 @@
     "@dzhambore/symphonic": "workspace:*",
     "@dzhambore/throat": "workspace:*",
     "@dzhambore/voice": "workspace:*",
+    "@dzhambore/workbench": "workspace:*",
     "@playwright/test": "1.65.0",
     "@types/node": "^24.0.0",
     "abcjs": "^6.7.3",

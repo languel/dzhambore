@@ -12,6 +12,7 @@ the ones here are physical models, with no samples, and a sampler or a neural vo
 | [`balkan`](instruments/balkan) | kaval, gaida and its drone, zurna, gadulka, tambura, accordion, tapan, tarabuka, daire, Cretan lyra, kemenche, gusle, nyckelharpa, hurdy-gurdy |
 | [`voice`](instruments/voice) | choir, chant |
 | [`throat`](instruments/throat) | a low and a high voice, an overtone singer, a rusalka, a kikimora and a leshy, on simulated throats whose anatomy can be changed |
+| [`workbench`](instruments/workbench) | 51 sketches from many places, not fitted to recordings: 12 strings (erhu, sitar, koto, earth harp…), 22 struck things (marimba, mbira, tabla, gongs, cimbalom…), 17 winds (ney, shakuhachi, duduk, didgeridoo, alphorn…) |
 
 ## Layout
 

@@ -64,12 +64,12 @@ export const test: InstrumentSet = {
 ```
 
 `banks` says how MIDI reaches it: by bank and program, by `id` (`lockProgram(0, 'sine')`) or by the name of a line of
-music (`names`). Banks taken: 0 is General MIDI, 8 the Balkan bank, 9 the throats.
+music (`names`). Banks taken: 0 is General MIDI, 8 the Balkan bank, 9 the throats, 10 the workbench.
 
 ## 3. Put it in the build
 
 Make a package in `instruments/`, with the two halves as two exports (`.` and `./cores`), then add one line for each
-half in `bundle/src/index.ts` and `bundle/src/worklet.ts`. The tests in `bundle/test` say if the halves disagree.
+half in `bundle/src/index.ts` and `bundle/src/cores.ts`. The tests in `bundle/test` say if the halves disagree.
 
 The player page's index and maps are made from the descriptions, so the instrument is there with nothing more to write:
 found by its name, `names`, `family`, blurb and category, and with a map of its live `controls`.

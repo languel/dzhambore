@@ -30,7 +30,7 @@ MIDI File can be given whole instead: `await synth.load(bytes); synth.play()`.
 A channel's instrument is chosen by the first of these that applies:
 
 1. `synth.lockProgram(channel, id or number)`, which the music cannot change
-2. bank select (CC 0) and program change: bank 8 is the Balkan bank
+2. bank select (CC 0) and program change: bank 8 is the Balkan bank, 9 the throats, 10 the workbench
 3. the name of the line, from the file or `synth.name(channel, 'Гайда')`
 4. the plain General MIDI program
 
