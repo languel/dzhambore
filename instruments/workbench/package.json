@@ -1,0 +1,16 @@
+{
+  "name": "@dzhambore/workbench",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "description": "Strings, struck things and winds computed on a grid or from their standing waves, each a recipe that can be reshaped.",
+  "exports": {
+    ".": "./src/index.ts",
+    "./cores": "./src/cores.ts",
+    "./design": "./src/design.ts"
+  },
+  "dependencies": {
+    "@dzhambore/engine": "workspace:*"
+  }
+}

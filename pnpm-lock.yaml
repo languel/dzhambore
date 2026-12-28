@@ -41,6 +41,9 @@ importers:
       '@dzhambore/voice':
         specifier: workspace:*
         version: link:instruments/voice
+      '@dzhambore/workbench':
+        specifier: workspace:*
+        version: link:instruments/workbench
       '@playwright/test':
         specifier: 1.65.0
         version: 1.65.0
@@ -89,6 +92,9 @@ importers:
       '@dzhambore/voice':
         specifier: workspace:*
         version: link:../instruments/voice
+      '@dzhambore/workbench':
+        specifier: workspace:*
+        version: link:../instruments/workbench
 
   harnesses/player:
     dependencies:
@@ -130,6 +136,12 @@ importers:
         version: link:../voice
 
   instruments/voice:
+    dependencies:
+      '@dzhambore/engine':
+        specifier: workspace:*
+        version: link:../../packages/engine
+
+  instruments/workbench:
     dependencies:
       '@dzhambore/engine':
         specifier: workspace:*

@@ -5,7 +5,7 @@
   "type": "module",
   "license": "MIT",
   "description": "The engine with every category in this repository, as a harness loads it.",
-  "exports": { ".": "./src/index.ts", "./worklet": "./src/worklet.ts" },
+  "exports": { ".": "./src/index.ts", "./worklet": "./src/worklet.ts", "./cores": "./src/cores.ts" },
   "dependencies": {
     "@dzhambore/balkan": "workspace:*",
     "@dzhambore/engine": "workspace:*",
@@ -13,6 +13,7 @@
     "@dzhambore/studio": "workspace:*",
     "@dzhambore/symphonic": "workspace:*",
     "@dzhambore/throat": "workspace:*",
-    "@dzhambore/voice": "workspace:*"
+    "@dzhambore/voice": "workspace:*",
+    "@dzhambore/workbench": "workspace:*"
   }
 }
